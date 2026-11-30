@@ -19,7 +19,13 @@ app:
     api-key: ${RAIL_CORE_API}
   refresh-interval-seconds: 30
   cors:
-    allowed-origins:
-      - http://localhost:5173
-      - http://localhost:3000
-      - http://localhost:4173
+    allowed-origins: ${CORS_ORIGIN}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      show-details: never

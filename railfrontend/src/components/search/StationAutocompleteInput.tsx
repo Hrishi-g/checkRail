@@ -153,7 +153,7 @@ export const StationAutocompleteInput: React.FC<StationAutocompleteInputProps> =
             left: 0,
             right: 0,
             zIndex: 50,
-            backgroundColor: '#FFFFFF',
+            backgroundColor: 'var(--color-card)',
             border: '1px solid var(--color-border)',
             borderRadius: 'var(--radius-base)',
             boxShadow: 'var(--shadow-lg)',

@@ -1,5 +1,5 @@
 import React, { useState } from 'react'
-import { TrainIcon, StarIcon, ArrowLeftIcon, BoltIcon } from '../common/Icons'
+import { TrainIcon, StarIcon, ArrowLeftIcon, BoltIcon, SunIcon, MoonIcon } from '../common/Icons'
 
 interface TopNavProps {
   onBackToHome?: () => void
@@ -8,6 +8,8 @@ interface TopNavProps {
   offlineCount?: number
   onFavouritesClick?: () => void
   onOfflineClick?: () => void
+  theme?: 'light' | 'dark'
+  onToggleTheme?: () => void
 }
 
 interface NavPillWithPopoverProps {
@@ -62,7 +64,7 @@ const NavPillWithPopover: React.FC<NavPillWithPopoverProps> = ({
         onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = 'var(--color-surface)')}
       >
         {icon}
-        <span>{label}</span>
+        <span className="topnav-pill-label">{label}</span>
         <span
           style={{
             backgroundColor: count > 0 ? 'var(--color-accent-soft)' : '#E2E8F0',
@@ -109,6 +111,8 @@ export const TopNav: React.FC<TopNavProps> = ({
   offlineCount = 0,
   onFavouritesClick,
   onOfflineClick,
+  theme = 'light',
+  onToggleTheme,
 }) => {
   return (
     <header
@@ -118,7 +122,7 @@ export const TopNav: React.FC<TopNavProps> = ({
         top: 0,
         zIndex: 100,
         height: '64px',
-        backgroundColor: 'rgba(255, 255, 255, 0.88)',
+        backgroundColor: 'var(--color-nav-bg)',
         backdropFilter: 'blur(20px) saturate(180%)',
         WebkitBackdropFilter: 'blur(20px) saturate(180%)',
         borderBottom: '1px solid var(--color-border)',
@@ -128,7 +132,7 @@ export const TopNav: React.FC<TopNavProps> = ({
         transition: 'all 0.2s ease',
       }}
     >
-      <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
+      <div className="topnav-left" style={{ display: 'flex', alignItems: 'center', gap: '14px', minWidth: 0 }}>
         {showBackButton && (
           <button
             type="button"
@@ -138,18 +142,19 @@ export const TopNav: React.FC<TopNavProps> = ({
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              width: '36px',
-              height: '36px',
+              width: '34px',
+              height: '34px',
               borderRadius: '50%',
               backgroundColor: 'var(--color-surface)',
               color: 'var(--color-text-primary)',
               transition: 'background 0.2s',
               cursor: 'pointer',
+              flexShrink: 0,
             }}
             onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = 'var(--color-surface-hover)')}
             onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = 'var(--color-surface)')}
           >
-            <ArrowLeftIcon size={18} />
+            <ArrowLeftIcon size={17} />
           </button>
         )}
 
@@ -161,9 +166,11 @@ export const TopNav: React.FC<TopNavProps> = ({
             gap: '10px',
             cursor: 'pointer',
             userSelect: 'none',
+            minWidth: 0,
           }}
         >
           <div
+            className={showBackButton ? 'topnav-brand-icon--with-back' : undefined}
             style={{
               width: '36px',
               height: '36px',
@@ -173,12 +180,14 @@ export const TopNav: React.FC<TopNavProps> = ({
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
+              flexShrink: 0,
             }}
           >
             <TrainIcon size={20} />
           </div>
           <div>
             <span
+              className="topnav-logo-text"
               style={{
                 fontSize: '18px',
                 fontWeight: 700,
@@ -207,6 +216,32 @@ export const TopNav: React.FC<TopNavProps> = ({
           emptyMessage="No favourites yet. Search for a train and click the star icon to add it to Favourites."
           onActionClick={onFavouritesClick}
         />
+        {onToggleTheme && (
+          <button
+            type="button"
+            onClick={onToggleTheme}
+            aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+            title={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              width: '34px',
+              height: '34px',
+              borderRadius: '999px',
+              backgroundColor: 'var(--color-surface)',
+              border: '1px solid var(--color-border)',
+              color: theme === 'dark' ? '#FBBF24' : 'var(--color-text-primary)',
+              cursor: 'pointer',
+              flexShrink: 0,
+              transition: 'all 0.2s',
+            }}
+            onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = 'var(--color-surface-hover)')}
+            onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = 'var(--color-surface)')}
+          >
+            {theme === 'dark' ? <SunIcon size={16} /> : <MoonIcon size={16} />}
+          </button>
+        )}
       </div>
     </header>
   )

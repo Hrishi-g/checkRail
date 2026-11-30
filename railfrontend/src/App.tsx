@@ -19,6 +19,22 @@ export default function App() {
   const [offlineTrains, setOfflineTrains] = useState<OfflineTrainSnapshot[]>(() =>
     storage.getOfflineSavedTrains()
   )
+  const [theme, setTheme] = useState<'light' | 'dark'>(() => {
+    try {
+      return localStorage.getItem('checkrail_theme') === 'dark' ? 'dark' : 'light'
+    } catch {
+      return 'light'
+    }
+  })
+
+  useEffect(() => {
+    document.documentElement.setAttribute('data-theme', theme)
+    try {
+      localStorage.setItem('checkrail_theme', theme)
+    } catch {
+      // ignore
+    }
+  }, [theme])
 
   useEffect(() => {
     const handlePopState = () => {
@@ -108,6 +124,8 @@ export default function App() {
         offlineCount={offlineTrains.length}
         onFavouritesClick={() => scrollToSection('favourites-section')}
         onOfflineClick={() => scrollToSection('offline-section')}
+        theme={theme}
+        onToggleTheme={() => setTheme((prev) => (prev === 'light' ? 'dark' : 'light'))}
       />
 
       {/* Main Content Area */}

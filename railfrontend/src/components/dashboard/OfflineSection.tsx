@@ -100,7 +100,7 @@ export const OfflineSection: React.FC<OfflineSectionProps> = ({
               key={snap.trainNumber}
               onClick={() => onSelectTrain(snap.trainNumber)}
               style={{
-                backgroundColor: '#FFFFFF',
+                backgroundColor: 'var(--color-card)',
                 borderRadius: 'var(--radius-lg)',
                 border: '1px solid var(--color-border)',
                 padding: '16px',

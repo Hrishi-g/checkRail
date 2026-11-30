@@ -47,9 +47,9 @@ const RunningDaysBoxes: React.FC<{ runsDays?: string[] }> = ({ runsDays }) => {
               justifyContent: 'center',
               fontSize: '10px',
               fontWeight: isActive ? 700 : 500,
-              backgroundColor: isActive ? 'var(--color-accent-soft)' : '#F1F5F9',
-              color: isActive ? 'var(--color-accent)' : '#94A3B8',
-              border: isActive ? '1px solid rgba(0, 113, 227, 0.28)' : '1px solid #E2E8F0',
+              backgroundColor: isActive ? 'var(--color-accent-soft)' : 'var(--color-surface)',
+              color: isActive ? 'var(--color-accent)' : 'var(--color-text-tertiary)',
+              border: isActive ? '1px solid rgba(0, 113, 227, 0.28)' : '1px solid var(--color-border)',
             }}
           >
             {day.label}
@@ -213,7 +213,7 @@ export const SearchBar: React.FC<SearchBarProps> = ({
             fontWeight: 600,
             border: '1px solid',
             borderColor: mode === 'nameOrNumber' ? 'var(--color-accent)' : 'var(--color-border)',
-            backgroundColor: mode === 'nameOrNumber' ? 'var(--color-accent)' : '#FFFFFF',
+            backgroundColor: mode === 'nameOrNumber' ? 'var(--color-accent)' : 'var(--color-card)',
             color: mode === 'nameOrNumber' ? '#FFFFFF' : 'var(--color-text-secondary)',
             boxShadow: mode === 'nameOrNumber' ? '0 2px 8px rgba(0, 113, 227, 0.25)' : 'var(--shadow-xs)',
             transition: 'all 0.18s ease',
@@ -236,7 +236,7 @@ export const SearchBar: React.FC<SearchBarProps> = ({
             fontWeight: 600,
             border: '1px solid',
             borderColor: mode === 'stations' ? 'var(--color-accent)' : 'var(--color-border)',
-            backgroundColor: mode === 'stations' ? 'var(--color-accent)' : '#FFFFFF',
+            backgroundColor: mode === 'stations' ? 'var(--color-accent)' : 'var(--color-card)',
             color: mode === 'stations' ? '#FFFFFF' : 'var(--color-text-secondary)',
             boxShadow: mode === 'stations' ? '0 2px 8px rgba(0, 113, 227, 0.25)' : 'var(--shadow-xs)',
             transition: 'all 0.18s ease',
@@ -250,7 +250,7 @@ export const SearchBar: React.FC<SearchBarProps> = ({
       {/* Main Search Input Container */}
       <div
         style={{
-          backgroundColor: '#FFFFFF',
+          backgroundColor: 'var(--color-card)',
           borderRadius: 'var(--radius-xl)',
           border: '1.5px solid var(--color-border)',
           boxShadow: 'var(--shadow-md)',
@@ -507,7 +507,7 @@ export const SearchBar: React.FC<SearchBarProps> = ({
                               border: active
                                 ? '1px solid var(--color-accent)'
                                 : '1px solid var(--color-border)',
-                              backgroundColor: active ? 'var(--color-accent-soft)' : '#FFFFFF',
+                              backgroundColor: active ? 'var(--color-accent-soft)' : 'var(--color-card)',
                               color: active ? 'var(--color-accent)' : 'var(--color-text-secondary)',
                             }}
                           >
@@ -599,7 +599,7 @@ export const SearchBar: React.FC<SearchBarProps> = ({
       {hasSearched && (
         <div
           style={{
-            backgroundColor: '#FFFFFF',
+            backgroundColor: 'var(--color-card)',
             borderRadius: 'var(--radius-xl)',
             border: '1px solid var(--color-border)',
             boxShadow: 'var(--shadow-md)',
@@ -672,7 +672,7 @@ export const SearchBar: React.FC<SearchBarProps> = ({
                     flexWrap: 'wrap',
                   }}
                   onMouseEnter={(e) => {
-                    e.currentTarget.style.backgroundColor = '#FFFFFF'
+                    e.currentTarget.style.backgroundColor = 'var(--color-card)'
                     e.currentTarget.style.borderColor = 'var(--color-accent)'
                     e.currentTarget.style.transform = 'translateY(-1px)'
                   }}
@@ -688,7 +688,7 @@ export const SearchBar: React.FC<SearchBarProps> = ({
                         width: '38px',
                         height: '38px',
                         borderRadius: '10px',
-                        backgroundColor: '#FFFFFF',
+                        backgroundColor: 'var(--color-card)',
                         display: 'flex',
                         alignItems: 'center',
                         justifyContent: 'center',
@@ -795,7 +795,7 @@ export const SearchBar: React.FC<SearchBarProps> = ({
                         fontSize: '12px',
                         fontWeight: 600,
                         border: '1px solid var(--color-border)',
-                        backgroundColor: currentPage === 1 ? 'var(--color-surface)' : '#FFFFFF',
+                        backgroundColor: currentPage === 1 ? 'var(--color-surface)' : 'var(--color-card)',
                         color: currentPage === 1 ? 'var(--color-text-tertiary)' : 'var(--color-text-primary)',
                         cursor: currentPage === 1 ? 'not-allowed' : 'pointer',
                       }}

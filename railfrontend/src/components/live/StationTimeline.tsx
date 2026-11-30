@@ -14,7 +14,7 @@ export const StationTimeline: React.FC<StationTimelineProps> = ({
   return (
     <div
       style={{
-        backgroundColor: '#FFFFFF',
+        backgroundColor: 'var(--color-card)',
         borderRadius: 'var(--radius-xl)',
         border: '1px solid var(--color-border)',
         boxShadow: 'var(--shadow-sm)',
@@ -120,7 +120,7 @@ export const StationTimeline: React.FC<StationTimelineProps> = ({
                       width: '12px',
                       height: '12px',
                       borderRadius: '50%',
-                      backgroundColor: '#FFFFFF',
+                      backgroundColor: 'var(--color-card)',
                       border: '2.5px solid var(--color-border-strong)',
                     }}
                   />
@@ -131,14 +131,16 @@ export const StationTimeline: React.FC<StationTimelineProps> = ({
               <div
                 style={{
                   flex: 1,
+                  minWidth: 0,
                   display: 'flex',
                   alignItems: 'flex-start',
                   justifyContent: 'space-between',
-                  gap: '12px',
+                  gap: '8px',
+                  paddingRight: '8px',
                 }}
               >
-                <div>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                <div style={{ minWidth: 0, flex: 1 }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
                     <span
                       style={{
                         fontSize: '14px',
@@ -187,16 +189,17 @@ export const StationTimeline: React.FC<StationTimelineProps> = ({
                       marginTop: '3px',
                       display: 'flex',
                       alignItems: 'center',
-                      gap: '8px',
+                      flexWrap: 'wrap',
+                      gap: '4px 6px',
                     }}
                   >
-                    <span>Platform {station.platformNumber || '1'}</span>
+                    <span style={{ whiteSpace: 'nowrap' }}>PF {station.platformNumber || '1'}</span>
                     <span>•</span>
-                    <span>{station.distanceFromSourceKm} km</span>
+                    <span style={{ whiteSpace: 'nowrap' }}>{station.distanceFromSourceKm} km</span>
                     {station.haltMinutes > 0 && (
                       <>
                         <span>•</span>
-                        <span>{station.haltMinutes}m halt</span>
+                        <span style={{ whiteSpace: 'nowrap' }}>{station.haltMinutes}m halt</span>
                       </>
                     )}
                   </div>

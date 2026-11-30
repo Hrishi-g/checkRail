@@ -1,6 +1,8 @@
 :root {
   /* Colours */
   --color-bg: #FFFFFF;
+  --color-card: #FFFFFF;
+  --color-nav-bg: rgba(255, 255, 255, 0.88);
   --color-surface: #F5F5F7;
   --color-surface-hover: #EBEBED;
   --color-border: #E5E5E7;
@@ -57,6 +59,34 @@
   --duration-slow: 300ms;
 }
 
+[data-theme="dark"] {
+  --color-bg: #000000;
+  --color-card: #141416;
+  --color-nav-bg: rgba(16, 16, 18, 0.88);
+  --color-surface: #1C1C1E;
+  --color-surface-hover: #2C2C2E;
+  --color-border: #2C2C2E;
+  --color-border-strong: #3A3A3C;
+  --color-text-primary: #F5F5F7;
+  --color-text-secondary: #A1A1A6;
+  --color-text-tertiary: #8E8E93;
+  --color-accent: #0071E3;
+  --color-accent-hover: #0A84FF;
+  --color-accent-soft: rgba(0, 113, 227, 0.22);
+  --color-success-soft: rgba(52, 199, 89, 0.16);
+  --color-warning-soft: rgba(255, 159, 10, 0.18);
+  --color-danger-soft: rgba(255, 59, 48, 0.18);
+  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.35);
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.45), 0 2px 8px rgba(0, 0, 0, 0.3);
+  --shadow-md: 0 4px 14px rgba(0, 0, 0, 0.5), 0 1px 3px rgba(0, 0, 0, 0.35);
+  --shadow-lg: 0 12px 36px rgba(0, 0, 0, 0.65), 0 2px 8px rgba(0, 0, 0, 0.4);
+}
+
+[data-theme="dark"] .skeleton {
+  background: linear-gradient(90deg, #1C1C1E 25%, #2C2C2E 50%, #1C1C1E 75%);
+  background-size: 200% 100%;
+}
+
 * {
   box-sizing: border-box;
   margin: 0;
@@ -81,6 +111,22 @@ button {
   background: none;
   cursor: pointer;
   outline: none;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    transform 140ms var(--ease-spring),
+    background-color 180ms ease,
+    border-color 180ms ease,
+    color 180ms ease,
+    box-shadow 180ms ease,
+    opacity 180ms ease;
+}
+
+button:active:not(:disabled) {
+  transform: scale(0.96);
+}
+
+button:focus-visible {
+  box-shadow: var(--shadow-focus);
 }
 
 input {
@@ -274,5 +320,37 @@ a {
     padding: 0 14px !important;
     height: 40px !important;
     font-size: 13px !important;
+  }
+}
+
+@media (max-width: 500px) {
+  .topnav-header {
+    padding: 0 10px;
+  }
+
+  .topnav-left {
+    gap: 8px !important;
+  }
+
+  .topnav-brand-icon--with-back {
+    display: none !important;
+  }
+
+  .topnav-logo-text {
+    font-size: 15px !important;
+  }
+
+  .topnav-actions {
+    gap: 5px;
+  }
+
+  .topnav-pill {
+    padding: 4px 8px;
+    font-size: 11px;
+    gap: 4px;
+  }
+
+  .topnav-pill-label {
+    display: none;
   }
 }

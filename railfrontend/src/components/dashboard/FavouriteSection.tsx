@@ -120,7 +120,7 @@ export const FavouriteSection: React.FC<FavouriteSectionProps> = ({
               key={fav.trainNumber}
               onClick={() => onSelectTrain(fav.trainNumber)}
               style={{
-                backgroundColor: '#FFFFFF',
+                backgroundColor: 'var(--color-card)',
                 borderRadius: 'var(--radius-base)',
                 border: '1px solid var(--color-border)',
                 boxShadow: 'var(--shadow-sm)',

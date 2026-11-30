@@ -22,7 +22,7 @@ export const StatCardGrid: React.FC<StatCardGridProps> = ({ runningStatus, desti
       {/* Distance Covered */}
       <div
         style={{
-          backgroundColor: '#FFFFFF',
+          backgroundColor: 'var(--color-card)',
           borderRadius: 'var(--radius-lg)',
           border: '1px solid var(--color-border)',
           boxShadow: 'var(--shadow-sm)',
@@ -47,7 +47,7 @@ export const StatCardGrid: React.FC<StatCardGridProps> = ({ runningStatus, desti
       {/* Distance Remaining */}
       <div
         style={{
-          backgroundColor: '#FFFFFF',
+          backgroundColor: 'var(--color-card)',
           borderRadius: 'var(--radius-lg)',
           border: '1px solid var(--color-border)',
           boxShadow: 'var(--shadow-sm)',
@@ -72,7 +72,7 @@ export const StatCardGrid: React.FC<StatCardGridProps> = ({ runningStatus, desti
       {/* Speed */}
       <div
         style={{
-          backgroundColor: '#FFFFFF',
+          backgroundColor: 'var(--color-card)',
           borderRadius: 'var(--radius-lg)',
           border: '1px solid var(--color-border)',
           boxShadow: 'var(--shadow-sm)',
@@ -97,7 +97,7 @@ export const StatCardGrid: React.FC<StatCardGridProps> = ({ runningStatus, desti
       {/* Arrival ETA */}
       <div
         style={{
-          backgroundColor: '#FFFFFF',
+          backgroundColor: 'var(--color-card)',
           borderRadius: 'var(--radius-lg)',
           border: '1px solid var(--color-border)',
           boxShadow: 'var(--shadow-sm)',

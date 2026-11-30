@@ -496,7 +496,7 @@ export const TrainMap: React.FC<TrainMapProps> = ({
             width: '36px',
             height: '36px',
             borderRadius: '10px',
-            backgroundColor: '#FFFFFF',
+            backgroundColor: 'var(--color-card)',
             border: '1px solid var(--color-border)',
             boxShadow: 'var(--shadow-sm)',
             display: 'flex',
@@ -507,7 +507,7 @@ export const TrainMap: React.FC<TrainMapProps> = ({
             transition: 'background 0.15s',
           }}
           onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = '#F8FAFC')}
-          onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = '#FFFFFF')}
+          onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = 'var(--color-card)')}
         >
           <MapPinIcon size={18} />
         </button>
@@ -520,7 +520,7 @@ export const TrainMap: React.FC<TrainMapProps> = ({
             width: '36px',
             height: '36px',
             borderRadius: '10px',
-            backgroundColor: '#FFFFFF',
+            backgroundColor: 'var(--color-card)',
             border: '1px solid var(--color-border)',
             boxShadow: 'var(--shadow-sm)',
             display: 'flex',
@@ -533,7 +533,7 @@ export const TrainMap: React.FC<TrainMapProps> = ({
             transition: 'background 0.15s',
           }}
           onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = '#F8FAFC')}
-          onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = '#FFFFFF')}
+          onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = 'var(--color-card)')}
         >
           +
         </button>
@@ -546,7 +546,7 @@ export const TrainMap: React.FC<TrainMapProps> = ({
             width: '36px',
             height: '36px',
             borderRadius: '10px',
-            backgroundColor: '#FFFFFF',
+            backgroundColor: 'var(--color-card)',
             border: '1px solid var(--color-border)',
             boxShadow: 'var(--shadow-sm)',
             display: 'flex',
@@ -559,7 +559,7 @@ export const TrainMap: React.FC<TrainMapProps> = ({
             transition: 'background 0.15s',
           }}
           onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = '#F8FAFC')}
-          onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = '#FFFFFF')}
+          onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = 'var(--color-card)')}
         >
           −
         </button>

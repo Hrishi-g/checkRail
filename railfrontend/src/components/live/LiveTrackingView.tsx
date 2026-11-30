@@ -207,7 +207,7 @@ export const LiveTrackingView: React.FC<LiveTrackingViewProps> = ({
           margin: '48px auto',
           padding: '24px',
           borderRadius: 'var(--radius-xl)',
-          backgroundColor: '#FFFFFF',
+          backgroundColor: 'var(--color-card)',
           border: '1px solid rgba(255, 59, 48, 0.25)',
           boxShadow: 'var(--shadow-sm)',
           textAlign: 'center',

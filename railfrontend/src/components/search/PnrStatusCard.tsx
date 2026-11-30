@@ -242,7 +242,7 @@ export const PnrStatusCard: React.FC<PnrStatusCardProps> = ({ onSelectTrainNumbe
         width: '100%',
         maxWidth: '720px',
         margin: '16px auto 0',
-        backgroundColor: '#FFFFFF',
+        backgroundColor: 'var(--color-card)',
         borderRadius: 'var(--radius-xl)',
         border: '1px solid var(--color-border)',
         boxShadow: 'var(--shadow-sm)',
@@ -348,7 +348,7 @@ export const PnrStatusCard: React.FC<PnrStatusCardProps> = ({ onSelectTrainNumbe
           <div
             style={{
               padding: '14px 16px',
-              backgroundColor: '#FFFFFF',
+              backgroundColor: 'var(--color-card)',
               borderBottom: '1px dashed var(--color-border)',
               display: 'flex',
               alignItems: 'center',
@@ -394,8 +394,8 @@ export const PnrStatusCard: React.FC<PnrStatusCardProps> = ({ onSelectTrainNumbe
                       fontWeight: 700,
                       padding: '2px 8px',
                       borderRadius: '6px',
-                      backgroundColor: '#F1F5F9',
-                      color: '#475569',
+                      backgroundColor: 'var(--color-surface)',
+                      color: 'var(--color-text-secondary)',
                     }}
                   >
                     Quota {result.quota}
@@ -522,7 +522,7 @@ export const PnrStatusCard: React.FC<PnrStatusCardProps> = ({ onSelectTrainNumbe
                     gap: '10px',
                     padding: '10px 12px',
                     borderRadius: '10px',
-                    backgroundColor: '#FFFFFF',
+                    backgroundColor: 'var(--color-card)',
                     border: '1px solid var(--color-border)',
                   }}
                 >

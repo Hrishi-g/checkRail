@@ -29,7 +29,7 @@ export const TrainHeaderCard: React.FC<TrainHeaderCardProps> = ({
   return (
     <div
       style={{
-        backgroundColor: '#FFFFFF',
+        backgroundColor: 'var(--color-card)',
         borderRadius: 'var(--radius-xl)',
         border: '1px solid var(--color-border)',
         boxShadow: 'var(--shadow-sm)',
@@ -41,16 +41,19 @@ export const TrainHeaderCard: React.FC<TrainHeaderCardProps> = ({
     >
       <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', flexWrap: 'wrap', gap: '12px' }}>
         <div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '6px' }}>
+          <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: '8px', marginBottom: '8px' }}>
             <span
               style={{
-                fontSize: '14px',
+                display: 'inline-flex',
+                alignItems: 'center',
+                fontSize: '12px',
                 fontWeight: 700,
                 color: 'var(--color-accent)',
                 backgroundColor: 'var(--color-accent-soft)',
-                padding: '3px 10px',
-                borderRadius: '6px',
+                padding: '4px 12px',
+                borderRadius: '999px',
                 letterSpacing: '0.4px',
+                whiteSpace: 'nowrap',
               }}
             >
               #{liveData.trainNumber}
@@ -69,8 +72,10 @@ export const TrainHeaderCard: React.FC<TrainHeaderCardProps> = ({
                   fontWeight: 600,
                   color: '#059669',
                   backgroundColor: '#D1FAE5',
-                  padding: '2px 8px',
-                  borderRadius: '6px',
+                  border: '1px solid rgba(16, 185, 129, 0.3)',
+                  padding: '4px 10px',
+                  borderRadius: '999px',
+                  whiteSpace: 'nowrap',
                 }}
               >
                 <BoltIcon size={12} />
@@ -97,7 +102,8 @@ export const TrainHeaderCard: React.FC<TrainHeaderCardProps> = ({
               color: 'var(--color-text-secondary)',
               display: 'flex',
               alignItems: 'center',
-              gap: '6px',
+              flexWrap: 'wrap',
+              gap: '4px 6px',
             }}
           >
             <span style={{ fontWeight: 600 }}>{liveData.source.name}</span>

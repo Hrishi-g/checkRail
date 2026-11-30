@@ -22,7 +22,7 @@ export const JourneyProgressBar: React.FC<JourneyProgressBarProps> = ({
   return (
     <div
       style={{
-        backgroundColor: '#FFFFFF',
+        backgroundColor: 'var(--color-card)',
         borderRadius: 'var(--radius-xl)',
         border: '1px solid var(--color-border)',
         boxShadow: 'var(--shadow-sm)',

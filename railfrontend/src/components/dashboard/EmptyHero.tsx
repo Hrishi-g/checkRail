@@ -208,7 +208,7 @@ export const EmptyHero: React.FC<EmptyHeroProps> = ({ onSelectQuickTrain }) => {
                 gap: '8px',
                 padding: '8px 14px',
                 borderRadius: '999px',
-                backgroundColor: '#FFFFFF',
+                backgroundColor: 'var(--color-card)',
                 border: '1px solid var(--color-border)',
                 boxShadow: 'var(--shadow-xs)',
                 fontSize: '13px',

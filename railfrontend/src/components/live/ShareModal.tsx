@@ -72,7 +72,7 @@ export const ShareModal: React.FC<ShareModalProps> = ({ isOpen, onClose, liveDat
         style={{
           width: '100%',
           maxWidth: '460px',
-          backgroundColor: '#FFFFFF',
+          backgroundColor: 'var(--color-card)',
           borderRadius: 'var(--radius-xl)',
           border: '1px solid var(--color-border)',
           boxShadow: 'var(--shadow-lg)',

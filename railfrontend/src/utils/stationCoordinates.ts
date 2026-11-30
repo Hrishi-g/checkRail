@@ -56,7 +56,12 @@ function saveStationGpsCache(cache: Record<string, GeoCoordinate>): void {
   }
 }
 
-async function queryNominatimCandidates(query: string): Promise<NominatimCandidate[]> {
+interface NominatimResult {
+  candidates: NominatimCandidate[]
+  rateLimited: boolean
+}
+
+async function queryNominatimCandidates(query: string): Promise<NominatimResult> {
   try {
     const url = `https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(query)}&format=json&countrycodes=in&limit=5`
     const res = await fetch(url, {
@@ -64,9 +69,12 @@ async function queryNominatimCandidates(query: string): Promise<NominatimCandida
         Accept: 'application/json',
       },
     })
-    if (!res.ok) return []
+    if (res.status === 429) {
+      return { candidates: [], rateLimited: true }
+    }
+    if (!res.ok) return { candidates: [], rateLimited: false }
     const data = await res.json()
-    if (!Array.isArray(data)) return []
+    if (!Array.isArray(data)) return { candidates: [], rateLimited: false }
 
     const results: NominatimCandidate[] = []
     for (const item of data) {
@@ -81,11 +89,11 @@ async function queryNominatimCandidates(query: string): Promise<NominatimCandida
         })
       }
     }
-    return results
+    return { candidates: results, rateLimited: false }
   } catch {
     // ignore network/rate-limit error
   }
-  return []
+  return { candidates: [], rateLimited: false }
 }
 
 function pickBestCandidate(
@@ -208,20 +216,23 @@ function isOutlierBetweenNeighbors(
 async function fetchRealStationCoord(
   stationName: string,
   anchor: GeoCoordinate | null
-): Promise<GeoCoordinate | null> {
+): Promise<{ coord: GeoCoordinate | null; rateLimited: boolean }> {
   const cleaned = cleanForSearch(stationName)
   // 1. Try railway station search first
-  const railCandidates = await queryNominatimCandidates(`${cleaned || stationName} railway station`)
-  const railHit = pickBestCandidate(railCandidates, anchor)
-  if (railHit) return railHit
+  const railRes = await queryNominatimCandidates(`${cleaned || stationName} railway station`)
+  if (railRes.rateLimited) return { coord: null, rateLimited: true }
+  const railHit = pickBestCandidate(railRes.candidates, anchor)
+  if (railHit) return { coord: railHit, rateLimited: false }
 
   // 2. Fallback to city/town name in India
   if (cleaned) {
-    const placeCandidates = await queryNominatimCandidates(`${cleaned}, India`)
-    const placeHit = pickBestCandidate(placeCandidates, anchor)
-    if (placeHit) return placeHit
+    await sleep(1100)
+    const placeRes = await queryNominatimCandidates(`${cleaned}, India`)
+    if (placeRes.rateLimited) return { coord: null, rateLimited: true }
+    const placeHit = pickBestCandidate(placeRes.candidates, anchor)
+    if (placeHit) return { coord: placeHit, rateLimited: false }
   }
-  return null
+  return { coord: null, rateLimited: false }
 }
 
 function sleep(ms: number): Promise<void> {
@@ -255,7 +266,11 @@ export async function resolveTrainRouteCoordinatesDynamic(
     if (resolved[i] !== null) continue
 
     const anchor = getAnchorCoord(i, resolved, stations)
-    const coord = await fetchRealStationCoord(stations[i].name, anchor)
+    const { coord, rateLimited } = await fetchRealStationCoord(stations[i].name, anchor)
+    if (rateLimited) {
+      // Stop hammering Nominatim when rate-limited; remaining stations will be interpolated
+      break
+    }
     if (coord && !isOutlierBetweenNeighbors(coord, i, resolved, stations)) {
       resolved[i] = coord
       cache[normalizeKey(stations[i].name)] = coord
@@ -265,9 +280,9 @@ export async function resolveTrainRouteCoordinatesDynamic(
     completed++
     onProgress?.(Math.min(completed, stations.length), stations.length)
 
-    // Respect Nominatim rate limit gently between uncached requests
+    // Respect Nominatim 1 req/sec rate limit between uncached requests
     if (i < stations.length - 1) {
-      await sleep(250)
+      await sleep(1100)
     }
   }
 

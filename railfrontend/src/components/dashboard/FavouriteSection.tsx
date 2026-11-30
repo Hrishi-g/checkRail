@@ -71,7 +71,16 @@ export const FavouriteSection: React.FC<FavouriteSectionProps> = ({
   if (favourites.length === 0) return null
 
   return (
-    <div style={{ marginTop: '36px', width: '100%', maxWidth: '680px', marginInline: 'auto' }}>
+    <div
+      id="favourites-section"
+      style={{
+        marginTop: '36px',
+        width: '100%',
+        maxWidth: '680px',
+        marginInline: 'auto',
+        scrollMarginTop: '80px',
+      }}
+    >
       <div
         style={{
           display: 'flex',

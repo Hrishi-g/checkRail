@@ -10,11 +10,15 @@ interface TrainMapProps {
   stations: StationStatus[]
   sourceCode: string
   destinationCode: string
+  isResolvingCoords?: boolean
+  coordProgress?: { resolved: number; total: number }
 }
 
 export const TrainMap: React.FC<TrainMapProps> = ({
   currentPosition,
   stations,
+  isResolvingCoords = false,
+  coordProgress,
 }) => {
   const containerRef = useRef<HTMLDivElement>(null)
   const mapInstanceRef = useRef<any>(null)
@@ -591,6 +595,45 @@ export const TrainMap: React.FC<TrainMapProps> = ({
           Near {currentPosition.nearestStation} ({currentPosition.nearestStationCode})
         </span>
       </div>
+
+      {/* Dynamic Station GPS Resolution Overlay */}
+      {isResolvingCoords && (
+        <div
+          style={{
+            position: 'absolute',
+            inset: 0,
+            backgroundColor: 'rgba(248, 250, 252, 0.78)',
+            backdropFilter: 'blur(6px)',
+            zIndex: 600,
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: 'center',
+            justifyContent: 'center',
+            gap: '12px',
+            padding: '20px',
+            textAlign: 'center',
+          }}
+        >
+          <div
+            className="animate-spin"
+            style={{
+              width: '32px',
+              height: '32px',
+              borderRadius: '50%',
+              border: '3px solid rgba(0, 113, 227, 0.2)',
+              borderTopColor: '#0071E3',
+            }}
+          />
+          <div style={{ fontSize: '14px', fontWeight: 600, color: '#0F172A' }}>
+            Fetching real GPS coordinates for route stations...
+          </div>
+          {coordProgress && coordProgress.total > 0 && (
+            <div style={{ fontSize: '12px', fontWeight: 500, color: '#475569' }}>
+              {coordProgress.resolved} / {coordProgress.total} stations mapped (will be saved for offline use)
+            </div>
+          )}
+        </div>
+      )}
     </div>
   )
 }

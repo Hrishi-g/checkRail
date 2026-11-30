@@ -2,6 +2,7 @@ import React, { useState, useEffect, useCallback } from 'react'
 import type { LiveStatusResponse } from '../../types'
 import { trainApi, storage } from '../../services/api'
 import { interpolateLiveStatusFromTime } from '../../utils/telemetryEngine'
+import { resolveTrainRouteCoordinatesDynamic } from '../../utils/stationCoordinates'
 import { TrainHeaderCard } from './TrainHeaderCard'
 import { TrainMap } from './TrainMap'
 import { JourneyProgressBar } from './JourneyProgressBar'
@@ -14,11 +15,13 @@ import { Skeleton } from '../common/Skeleton'
 interface LiveTrackingViewProps {
   trainNumber: string
   onFavouritesChanged?: () => void
+  onBackToHome?: () => void
 }
 
 export const LiveTrackingView: React.FC<LiveTrackingViewProps> = ({
   trainNumber,
   onFavouritesChanged,
+  onBackToHome,
 }) => {
   // Load any existing cached snapshot immediately for zero-delay offline rendering
   const [baseSnapshot, setBaseSnapshot] = useState<LiveStatusResponse | null>(() => {
@@ -33,6 +36,7 @@ export const LiveTrackingView: React.FC<LiveTrackingViewProps> = ({
 
   const [isLoading, setIsLoading] = useState(() => !baseSnapshot)
   const [isRefreshing, setIsRefreshing] = useState(false)
+  const [fetchError, setFetchError] = useState<string | null>(null)
   const [isFavourite, setIsFavourite] = useState(() => storage.isFavourite(trainNumber))
   const [isOfflineSaved, setIsOfflineSaved] = useState(() => storage.isOfflineSaved(trainNumber))
   const [isShareModalOpen, setIsShareModalOpen] = useState(false)
@@ -41,6 +45,14 @@ export const LiveTrackingView: React.FC<LiveTrackingViewProps> = ({
     return cached ? cached.lastSyncedAt : Date.now()
   })
   const [currentTime, setCurrentTime] = useState<Date>(() => new Date())
+  const [coordProgress, setCoordProgress] = useState<{ resolved: number; total: number }>({
+    resolved: 0,
+    total: 0,
+  })
+
+  const needsCoordResolution = Boolean(
+    baseSnapshot?.stations?.some((s) => !s.coordinates || s.coordinates.lat <= 0 || s.coordinates.lng <= 0)
+  )
 
   const fetchLiveStatus = useCallback(
     async (isManual = false) => {
@@ -48,6 +60,7 @@ export const LiveTrackingView: React.FC<LiveTrackingViewProps> = ({
         setIsRefreshing(true)
       }
       try {
+        setFetchError(null)
         const data = await trainApi.getLiveStatus(trainNumber)
         setBaseSnapshot(data)
         setLiveData(interpolateLiveStatusFromTime(data, new Date()))
@@ -62,8 +75,10 @@ export const LiveTrackingView: React.FC<LiveTrackingViewProps> = ({
           source: data.source.name,
           destination: data.destination.name,
         })
-      } catch {
-        // Fall back gracefully to cached data if already loaded
+      } catch (err) {
+        setFetchError(
+          err instanceof Error ? err.message : 'Unable to load live train status. Please try again.'
+        )
       } finally {
         setIsLoading(false)
         setIsRefreshing(false)
@@ -84,6 +99,57 @@ export const LiveTrackingView: React.FC<LiveTrackingViewProps> = ({
       cancelled = true
     }
   }, [fetchLiveStatus])
+
+  // Dynamically resolve real GPS coordinates for any uncached stations in this train's route
+  useEffect(() => {
+    if (!baseSnapshot || !needsCoordResolution) return
+
+    let cancelled = false
+
+    resolveTrainRouteCoordinatesDynamic(
+      baseSnapshot.stations,
+      (resolved, total) => {
+        if (!cancelled) {
+          setCoordProgress({ resolved, total })
+        }
+      },
+      () => cancelled
+    ).then((resolvedStations) => {
+      if (cancelled) return
+
+      const curIdx = Math.max(
+        0,
+        resolvedStations.findIndex((s) => s.code === baseSnapshot.currentStation?.code && s.name === baseSnapshot.currentStation?.name)
+      )
+      const nextIdx = Math.min(curIdx + 1, resolvedStations.length - 1)
+      const first = resolvedStations[0]
+      const last = resolvedStations[resolvedStations.length - 1]
+      const cur = resolvedStations[curIdx] || first
+      const next = resolvedStations[nextIdx] || last
+
+      const updatedSnapshot: LiveStatusResponse = {
+        ...baseSnapshot,
+        source: { ...baseSnapshot.source, coordinates: first?.coordinates },
+        destination: { ...baseSnapshot.destination, coordinates: last?.coordinates },
+        currentStation: cur,
+        nextStation: next,
+        currentPosition: {
+          ...baseSnapshot.currentPosition,
+          lat: cur?.coordinates.lat || baseSnapshot.currentPosition.lat,
+          lng: cur?.coordinates.lng || baseSnapshot.currentPosition.lng,
+        },
+        stations: resolvedStations,
+      }
+
+      setBaseSnapshot(updatedSnapshot)
+      setLiveData(interpolateLiveStatusFromTime(updatedSnapshot, new Date()))
+      storage.saveOfflineSnapshot(updatedSnapshot, storage.isOfflineSaved(updatedSnapshot.trainNumber))
+    })
+
+    return () => {
+      cancelled = true
+    }
+  }, [baseSnapshot, needsCoordResolution])
 
   // Real-time local clock telemetry:
   // Every 1 second, re-interpolate train location & station times using device clock.
@@ -132,6 +198,74 @@ export const LiveTrackingView: React.FC<LiveTrackingViewProps> = ({
     return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
   }
 
+  if (!isLoading && !liveData && fetchError) {
+    return (
+      <div
+        style={{
+          width: '100%',
+          maxWidth: '640px',
+          margin: '48px auto',
+          padding: '24px',
+          borderRadius: 'var(--radius-xl)',
+          backgroundColor: '#FFFFFF',
+          border: '1px solid rgba(255, 59, 48, 0.25)',
+          boxShadow: 'var(--shadow-sm)',
+          textAlign: 'center',
+          display: 'flex',
+          flexDirection: 'column',
+          alignItems: 'center',
+          gap: '12px',
+        }}
+      >
+        <div style={{ fontSize: '16px', fontWeight: 700, color: '#b91c1c' }}>
+          Unable to load live status for Train {trainNumber}
+        </div>
+        <div style={{ fontSize: '14px', color: 'var(--color-text-secondary)' }}>
+          {fetchError}
+        </div>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginTop: '4px' }}>
+          {onBackToHome && (
+            <button
+              type="button"
+              onClick={onBackToHome}
+              style={{
+                padding: '8px 20px',
+                borderRadius: '999px',
+                backgroundColor: 'var(--color-surface)',
+                color: 'var(--color-text-primary)',
+                fontSize: '14px',
+                fontWeight: 600,
+                border: '1px solid var(--color-border)',
+                cursor: 'pointer',
+              }}
+            >
+              Go Back
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={() => {
+              setIsLoading(true)
+              fetchLiveStatus(true)
+            }}
+            style={{
+              padding: '8px 20px',
+              borderRadius: '999px',
+              backgroundColor: 'var(--color-accent)',
+              color: '#FFFFFF',
+              fontSize: '14px',
+              fontWeight: 600,
+              border: 'none',
+              cursor: 'pointer',
+            }}
+          >
+            Retry
+          </button>
+        </div>
+      </div>
+    )
+  }
+
   if (isLoading || !liveData) {
     return (
       <div
@@ -147,13 +281,7 @@ export const LiveTrackingView: React.FC<LiveTrackingViewProps> = ({
         }}
       >
         <Skeleton height="140px" borderRadius="var(--radius-xl)" />
-        <div
-          style={{
-            display: 'grid',
-            gridTemplateColumns: 'minmax(0, 1.35fr) minmax(0, 1fr)',
-            gap: '20px',
-          }}
-        >
+        <div className="live-skeleton-grid">
           <Skeleton height="420px" borderRadius="var(--radius-xl)" />
           <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
             <Skeleton height="90px" borderRadius="var(--radius-xl)" />
@@ -192,14 +320,7 @@ export const LiveTrackingView: React.FC<LiveTrackingViewProps> = ({
       />
 
       {/* Main Grid: Map on left, Live Stats on right */}
-      <div
-        style={{
-          display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(360px, 1fr))',
-          gap: '20px',
-          alignItems: 'start',
-        }}
-      >
+      <div className="live-main-grid">
         {/* Left column: Interactive Map + Station Timeline */}
         <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
           <TrainMap
@@ -207,6 +328,8 @@ export const LiveTrackingView: React.FC<LiveTrackingViewProps> = ({
             stations={liveData.stations}
             sourceCode={liveData.source.code}
             destinationCode={liveData.destination.code}
+            isResolvingCoords={needsCoordResolution}
+            coordProgress={coordProgress}
           />
 
           <StationTimeline

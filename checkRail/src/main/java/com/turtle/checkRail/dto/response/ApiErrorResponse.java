@@ -1,6 +1,5 @@
 package com.turtle.checkRail.dto.response;
 
-import java.util.List;
 
 public record ApiErrorResponse(
     String code,

@@ -73,6 +73,7 @@ export interface TrainSummary {
   destination: string
   destinationCode: string
   runsDays: string[]
+  trainType?: string
 }
 
 export interface TrainSearchResponse {

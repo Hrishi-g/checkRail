@@ -1,12 +1,13 @@
 import { useState, useEffect } from 'react'
 import { TopNav } from './components/layout/TopNav'
-import { BottomNav } from './components/layout/BottomNav'
 import { SearchBar } from './components/search/SearchBar'
+import { PnrStatusCard } from './components/search/PnrStatusCard'
 import { RecentSearches } from './components/dashboard/RecentSearches'
 import { FavouriteSection } from './components/dashboard/FavouriteSection'
+import { OfflineSection } from './components/dashboard/OfflineSection'
 import { EmptyHero } from './components/dashboard/EmptyHero'
 import { LiveTrackingView } from './components/live/LiveTrackingView'
-import type { TrainSummary, RecentSearch, FavouriteTrain } from './types'
+import type { TrainSummary, RecentSearch, FavouriteTrain, OfflineTrainSnapshot } from './types'
 import { storage } from './services/api'
 
 export default function App() {
@@ -15,7 +16,9 @@ export default function App() {
   })
   const [recents, setRecents] = useState<RecentSearch[]>(() => storage.getRecents())
   const [favourites, setFavourites] = useState<FavouriteTrain[]>(() => storage.getFavourites())
-  const [activeTab, setActiveTab] = useState<'home' | 'search' | 'favourites'>('home')
+  const [offlineTrains, setOfflineTrains] = useState<OfflineTrainSnapshot[]>(() =>
+    storage.getOfflineSavedTrains()
+  )
 
   useEffect(() => {
     const handlePopState = () => {
@@ -23,6 +26,7 @@ export default function App() {
       setActiveTrainNumber(train)
       setRecents(storage.getRecents())
       setFavourites(storage.getFavourites())
+      setOfflineTrains(storage.getOfflineSavedTrains())
     }
     window.addEventListener('popstate', handlePopState)
     return () => window.removeEventListener('popstate', handlePopState)
@@ -31,6 +35,20 @@ export default function App() {
   const reloadStorage = () => {
     setRecents(storage.getRecents())
     setFavourites(storage.getFavourites())
+    setOfflineTrains(storage.getOfflineSavedTrains())
+  }
+
+  const scrollToSection = (sectionId: string) => {
+    if (activeTrainNumber !== null) {
+      setActiveTrainNumber(null)
+      window.history.pushState({}, '', window.location.pathname)
+      reloadStorage()
+      setTimeout(() => {
+        document.getElementById(sectionId)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+      }, 60)
+    } else {
+      document.getElementById(sectionId)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    }
   }
 
   const handleSelectTrain = (train: TrainSummary) => {
@@ -67,6 +85,11 @@ export default function App() {
     setFavourites(storage.getFavourites())
   }
 
+  const handleRemoveOffline = (trainNumber: string) => {
+    storage.removeOfflineSnapshot(trainNumber)
+    setOfflineTrains(storage.getOfflineSavedTrains())
+  }
+
   return (
     <div
       style={{
@@ -74,7 +97,7 @@ export default function App() {
         backgroundColor: 'var(--color-bg)',
         display: 'flex',
         flexDirection: 'column',
-        paddingBottom: '80px',
+        paddingBottom: '32px',
       }}
     >
       {/* Top Header */}
@@ -82,10 +105,9 @@ export default function App() {
         onBackToHome={handleBackToHome}
         showBackButton={activeTrainNumber !== null}
         favouriteCount={favourites.length}
-        onFavouritesClick={() => {
-          setActiveTrainNumber(null)
-          setActiveTab('favourites')
-        }}
+        offlineCount={offlineTrains.length}
+        onFavouritesClick={() => scrollToSection('favourites-section')}
+        onOfflineClick={() => scrollToSection('offline-section')}
       />
 
       {/* Main Content Area */}
@@ -101,6 +123,7 @@ export default function App() {
           <LiveTrackingView
             trainNumber={activeTrainNumber}
             onFavouritesChanged={reloadStorage}
+            onBackToHome={handleBackToHome}
           />
         ) : (
           <div style={{ maxWidth: '820px', margin: '0 auto', width: '100%' }}>
@@ -109,6 +132,9 @@ export default function App() {
               onSelectTrain={handleSelectTrain}
               autoFocus={true}
             />
+
+            {/* PNR Status Check */}
+            <PnrStatusCard onSelectTrainNumber={handleSelectTrainNumber} />
 
             {/* Recent Searches Chips */}
             <RecentSearches
@@ -125,6 +151,13 @@ export default function App() {
               onRemoveFavourite={handleRemoveFavourite}
             />
 
+            {/* Offline Saved Trains Section */}
+            <OfflineSection
+              offlineTrains={offlineTrains}
+              onSelectTrain={handleSelectTrainNumber}
+              onRemoveOffline={handleRemoveOffline}
+            />
+
             {/* Landing Hero (when user hasn't searched or as clean welcome) */}
             <EmptyHero
               onSelectQuickTrain={handleSelectTrainNumber}
@@ -132,22 +165,6 @@ export default function App() {
           </div>
         )}
       </main>
-
-      {/* Mobile Bottom Navigation Bar */}
-      <BottomNav
-        activeTab={activeTab}
-        favouriteCount={favourites.length}
-        onSelectTab={(tab) => {
-          setActiveTab(tab)
-          if (tab === 'home') {
-            handleBackToHome()
-          } else if (tab === 'search') {
-            handleBackToHome()
-          } else if (tab === 'favourites') {
-            setActiveTrainNumber(null)
-          }
-        }}
-      />
     </div>
   )
 }
